@@ -1,0 +1,59 @@
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+
+function BookingHistory() {
+  const [bookings, setBookings] = useState([]);
+
+  useEffect(() => {
+    const fetchBookings = async () => {
+      try {
+        const res = await axios.get("http://localhost:5000/api/bookings");
+        setBookings(res.data);
+      } catch (err) {
+        console.error("Error fetching booking history:", err);
+      }
+    };
+    fetchBookings();
+  }, []);
+
+  return (
+    <div className="container mt-4">
+      <h2 className="text-center mb-3">🎟️ Booking History</h2>
+
+      {bookings.length === 0 ? (
+        <p className="text-center">No bookings found.</p>
+      ) : (
+        <table className="table table-striped table-bordered">
+          <thead className="table-dark">
+            <tr>
+              <th>#</th>
+              <th>User Name</th>
+              <th>Movie ID</th>
+              <th>Seats</th>
+              <th>Booking Time</th>
+              <th>Booked At</th>
+            </tr>
+          </thead>
+          <tbody>
+            {bookings.map((b, index) => (
+              <tr key={b.id}>
+                <td>{index + 1}</td>
+                <td>{b.user_name || "Unknown"}</td>
+                <td>{b.movie_id}</td>
+                <td>{b.seats}</td>
+                <td>
+                  {b.booking_time
+                    ? new Date(b.booking_time).toLocaleString()
+                    : "N/A"}
+                </td>
+                <td>{new Date(b.booked_at).toLocaleString()}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+export default BookingHistory;
